@@ -24,8 +24,8 @@
     <atom:link href="https://opennlp.apache.org/feed.xml" rel="self" type="application/rss+xml" />
     <description>The Apache OpenNLP library is a machine learning based toolkit for the processing of natural language text</description>
     <language>en-us</language>
-    <pubDate>Tue, 17 Nov 2026 06:13:42 +0000</pubDate>
-    <lastBuildDate>Tue, 17 Nov 2026 06:13:42 +0000</lastBuildDate>
+    <pubDate>Wed, 9 Dec 2026 14:55:15 +0000</pubDate>
+    <lastBuildDate>Wed, 9 Dec 2026 14:55:15 +0000</lastBuildDate>
 
     <item>
       <title>Apache OpenNLP 3.0.0 released</title>
@@ -58,6 +58,25 @@
 &lt;div class=&quot;paragraph&quot;&gt;
 &lt;p&gt;Apache OpenNLP 3.0.0 is the &lt;strong&gt;first release of the 3.x line&lt;/strong&gt;. It requires Java 21 and splits the toolkit into separate Maven modules;
 &lt;code&gt;opennlp-tools&lt;/code&gt; remains available as an aggregate of the core modules. The migration notes below describe what changes for users of 2.x.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;sect2&quot;&gt;
+&lt;h3 id=&quot;security_fixes&quot;&gt;Security Fixes&lt;/h3&gt;
+&lt;div class=&quot;paragraph&quot;&gt;
+&lt;p&gt;One security issue is addressed in this release.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;sect3&quot;&gt;
+&lt;h4 id=&quot;denial_of_service_via_inefficient_regular_expression_in_the_coordinate_name_finder_cve_2026_120404&quot;&gt;Denial of service via inefficient regular expression in the coordinate name finder (CVE-2026-120404)&lt;/h4&gt;
+&lt;div class=&quot;ulist&quot;&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;The built-in regular expression name finder for latitude and longitude coordinates used a pattern that is vulnerable to excessive backtracking (CWE-1333).
+An attacker who can supply text that an application analyzes with this name finder can cause high CPU consumption, leading to denial of service.
+Affected are Apache OpenNLP 2.0.0 before 2.5.13 (&lt;code&gt;opennlp-tools&lt;/code&gt;) and 3.0.0-M1 through 3.0.0-M6 (&lt;code&gt;opennlp-runtime&lt;/code&gt;). Users are recommended to upgrade.
+Severity: moderate. Credit: Alex Palinkash (&lt;a href=&quot;https://github.com/alex-sc&quot; class=&quot;external&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;alex-sc&lt;/a&gt;).&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;sect2&quot;&gt;
 &lt;h3 id=&quot;highlights&quot;&gt;Highlights&lt;/h3&gt;
@@ -232,6 +251,25 @@ or the &lt;a href=&quot;https://issues.apache.org/jira/secure/ReleaseNote.jspa?p
 &lt;div class=&quot;sectionbody&quot;&gt;
 &lt;div class=&quot;paragraph&quot;&gt;
 &lt;p&gt;This is a &lt;strong&gt;maintenance release&lt;/strong&gt; on the 2.x line. It requires Java 17 and backports bug fixes and thread-safety improvements from the 3.x line.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;sect2&quot;&gt;
+&lt;h3 id=&quot;security_fixes&quot;&gt;Security Fixes&lt;/h3&gt;
+&lt;div class=&quot;paragraph&quot;&gt;
+&lt;p&gt;One security issue is addressed in this release.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;sect3&quot;&gt;
+&lt;h4 id=&quot;denial_of_service_via_inefficient_regular_expression_in_the_coordinate_name_finder_cve_2026_120404&quot;&gt;Denial of service via inefficient regular expression in the coordinate name finder (CVE-2026-120404)&lt;/h4&gt;
+&lt;div class=&quot;ulist&quot;&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;The built-in regular expression name finder for latitude and longitude coordinates used a pattern that is vulnerable to excessive backtracking (CWE-1333).
+An attacker who can supply text that an application analyzes with this name finder can cause high CPU consumption, leading to denial of service.
+Affected are Apache OpenNLP 2.0.0 before 2.5.13 (&lt;code&gt;opennlp-tools&lt;/code&gt;). Users are recommended to upgrade.
+Severity: moderate. Credit: Alex Palinkash (&lt;a href=&quot;https://github.com/alex-sc&quot; class=&quot;external&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;alex-sc&lt;/a&gt;).&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;sect2&quot;&gt;
 &lt;h3 id=&quot;highlights&quot;&gt;Highlights&lt;/h3&gt;

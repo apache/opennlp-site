@@ -144,11 +144,19 @@
 <ul class="sectlevel1">
 <li><a href="#release_preparation">Release Preparation</a></li>
 <li><a href="#steps_for_the_release_manager">Steps for the Release Manager</a></li>
-<li><a href="#release_steps">Release Steps</a>
+<li><a href="#using_apache_trusted_releases_atr">Using Apache Trusted Releases (ATR)</a>
+<ul class="sectlevel2">
+<li><a href="#one-time-setup">One-time setup</a></li>
+<li><a href="#atr_operations_at_a_glance">ATR operations at a glance</a></li>
+<li><a href="#what_atr_checks">What ATR checks</a></li>
+</ul>
+</li>
+<li><a href="#release-steps">Release Steps</a>
 <ul class="sectlevel2">
 <li><a href="#maven_release_preparation">Maven Release Preparation</a></li>
 <li><a href="#perform_the_release">Perform the Release</a></li>
 <li><a href="#put_the_artifacts_to_distdev">Put the artifacts to dist/dev</a></li>
+<li><a href="#put_the_artifacts_to_atr">Put the artifacts to ATR</a></li>
 <li><a href="#check_the_release_artifacts">Check the Release Artifacts</a></li>
 <li><a href="#create_a_vote_thread">Create a VOTE Thread</a></li>
 </ul>
@@ -282,7 +290,179 @@ svn commit -m "Added Key for &lt;name&gt;" KEYS</pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="release_steps">Release Steps</h2>
+<h2 id="using_apache_trusted_releases_atr">Using Apache Trusted Releases (ATR)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://releases.apache.org">ATR</a> is the ASF platform for staging, voting on and publishing releases. It replaces the <code>dist/dev</code>
+staging area, sends the vote and announcement emails on your behalf, and publishes the approved files to <code>dist/release</code>. It is currently
+in beta. ATR does <strong>not</strong> build or sign the artifacts and does <strong>not</strong> publish to Maven Central: building, signing and the Nexus staging
+repository work as described in the <a href="#release-steps">Release Steps</a>.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Pick one path for each release, ATR or SVN, and never mix them. The two paths diverge when the release candidate is staged, at the
+vote email, and again when publishing and announcing after the vote. The classic (SVN) steps below are unchanged; the parts marked <strong>ATR</strong> say what to do
+instead with ATR. Follow only the variant of the path you chose. Mixing them, for example staging in <code>dist/dev</code> and also starting the release in ATR, leaves two diverging
+copies of the release candidate. Inside ATR you are free to switch between the website and the command line.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Every ATR step can be done either on the <strong>website</strong> (<a href="https://releases.apache.org" class="bare">https://releases.apache.org</a>, log in with your ASF account) or from the
+<strong>command line</strong> with the <code>atr</code> client. Voting still happens on <a href="mailto:dev@opennlp.apache.org">dev@opennlp.apache.org</a>, and only votes from the OpenNLP PMC are binding.</p>
+</div>
+<div class="sect2">
+<h3 id="one-time-setup">One-time setup</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Register for the ASF multi-factor authentication at <a href="https://mfa.apache.org/" class="bare">https://mfa.apache.org/</a>.</p>
+</li>
+<li>
+<p>You must be a PMC member, or be designated as a release manager by a PMC member on the OpenNLP committee page in ATR.</p>
+</li>
+<li>
+<p>Make sure ATR knows your OpenPGP signing key. By default ATR imports the OpenNLP KEYS file from SVN, so adding your key to KEYS as described above
+is enough. You can also add the key at <a href="https://releases.apache.org/keys" class="bare">https://releases.apache.org/keys</a>. New keys must be RSA of at least 4096 bits, or Ed25519 / ECDSA (P-256 or stronger); DSA keys are rejected.</p>
+</li>
+<li>
+<p>Get the credentials for the way you upload files:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>website: nothing more than your ASF login;</p>
+</li>
+<li>
+<p><code>rsync</code>: add an SSH <strong>public</strong> key at <a href="https://releases.apache.org/keys" class="bare">https://releases.apache.org/keys</a>. This is a different key from your OpenPGP key. You connect as your ASF UID on port 2222;</p>
+</li>
+<li>
+<p>command line: create a personal access token at <a href="https://releases.apache.org/tokens" class="bare">https://releases.apache.org/tokens</a> (it expires after 180 days).</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>To use the command line, install the client (it needs <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>) and sign in:</p>
+<div class="listingblock">
+<div class="content">
+<pre>uv tool install "apache-trusted-releases @ git+https://github.com/apache/tooling-releases-client"
+atr set asf.uid &lt;your-asf-uid&gt;
+atr set tokens.pat
+atr jwt refresh</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>atr set tokens.pat</code> asks for the token without echoing it. Run <code>atr --help</code> or <code>atr docs</code> for the full command reference. The client is not yet stable, so do not use it in unattended scripts.</p>
+</div>
+</li>
+<li>
+<p>Log in on the website and check that the OpenNLP project is listed. The commands below use <code>opennlp</code> as its project key; check it on the project page.</p>
+</li>
+<li>
+<p>In the project settings, set <strong>Default download path suffix</strong> to <code>opennlp-{v2.7.0}</code>. It pre-fills the publish path. With the field empty ATR publishes
+the files straight into <code>dist/release/opennlp/</code>, and not into <code>opennlp-x.y.z/</code> as every earlier release did.</p>
+</li>
+<li>
+<p>ATR&#8217;s default vote and announcement emails do not contain everything our emails have (tag, Nexus staging repository, eval build, checklist,
+release notes, list of changes). Set the project&#8217;s templates once in the project settings (<strong>Vote</strong> and <strong>Announce</strong> tabs) from
+<code>dev-tools/atr/start-vote-template.txt</code> and <code>dev-tools/atr/announce-template.txt</code> in the OpenNLP repository, or edit the email before you send it.</p>
+</li>
+<li>
+<p>In the project policy, set <strong>Source excludes (lightweight)</strong> to the patterns in <code>dev-tools/atr/source-excludes-lightweight</code> (without the comments).
+They exclude the BSD-licensed Snowball stemmers from ATR&#8217;s license header check.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="atr_operations_at_a_glance">ATR operations at a glance</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Step</th>
+<th class="tableblock halign-left valign-top">Website</th>
+<th class="tableblock halign-left valign-top">Command line (<code>x.y.z</code> is the release version)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start the release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Draft &#8594; Candidates &#8594; Start a new release</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr release start opennlp x.y.z</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Upload the files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compose page &#8594; <strong>Upload files</strong> (browser, <code>svn</code> or <code>rsync</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr rsync opennlp x.y.z ./candidate/</code> or <code>atr upload &#8230;&#8203;</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Review the checks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compose page</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr check wait|status|blockers|concerns opennlp x.y.z</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start the vote</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compose page &#8594; <strong>Start voting</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr vote start opennlp x.y.z -m <a href="mailto:dev@opennlp.apache.org">dev@opennlp.apache.org</a> --subject &#8230;&#8203; --body-file vote.txt</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read the tally</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vote page</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr vote tabulate opennlp x.y.z</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resolve the vote</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vote page &#8594; <strong>Resolve vote</strong> (the only way for email votes)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">not available for email votes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Record the Maven Central release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finish page &#8594; <strong>Verify a third-party distribution</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr distribution record opennlp x.y.z MAVEN org.apache.opennlp &lt;artifactId&gt; x.y.z</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Publish to <code>dist/release</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finish page &#8594; <strong>Publish to ASF Distribution Area</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">add <code>--auto-publish</code> to <code>vote start</code> (PMC members only)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Announce</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finish page &#8594; <strong>Announce</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atr announce opennlp x.y.z -m <a href="mailto:announce@apache.org">announce@apache.org</a> --body-file announce.txt</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="what_atr_checks">What ATR checks</h3>
+<div class="paragraph">
+<p>ATR checks the archives with its own rules, not with our build configuration: the ASF license header word for word in source files,
+<code>This product includes software developed at The Apache Software Foundation</code> in <code>NOTICE</code>, and Apache RAT with its default settings.
+RAT reads exclusions only from the <code>.rat-excludes</code> file at the top of the source archive, which the build also uses.
+Files that need an exclusion from the license header check are listed in the project policy (see <a href="#one-time-setup">One-time setup</a>).</p>
+</div>
+<div class="paragraph">
+<p>The binary archives get concerns for the JavaScript files that Javadoc generates in <code>docs/apidocs</code>, because ATR applies no exclusions
+to binary archives. They are expected; acknowledge them when you start the vote.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="release-steps">Release Steps</h2>
 <div class="sectionbody">
 <div class="sect2">
 <h3 id="maven_release_preparation">Maven Release Preparation</h3>
@@ -362,7 +542,50 @@ The tag name format should be <strong>opennlp-x.y.z</strong>. This command creat
 </div>
 </div>
 <div class="sect2">
+<h3 id="put_the_artifacts_to_atr">Put the artifacts to ATR</h3>
+<div class="paragraph">
+<p>With <strong>ATR</strong>, do this instead of the previous section: the files are not committed to <code>dist/dev</code>.</p>
+</div>
+<div class="paragraph">
+<p>Take all <code>&#42;-src.&#42;</code> and <code>&#42;-bin.&#42;</code> files (<code>.tar.gz</code>, <code>.zip</code> and their <code>.asc</code> and <code>.sha512</code>) from <code>opennlp/opennlp-distr/target</code>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Start the release, on the website (<strong>Draft &#8594; Candidates &#8594; Start a new release</strong>) or with <code>atr release start opennlp x.y.z</code>.
+A failed vote returns the release to the Compose phase, so the version stays the same and the RC number only appears in the vote email.</p>
+</li>
+<li>
+<p>Put the files in a local directory such as <code>./candidate/</code> and upload them on the website (Compose page &#8594; <strong>Upload files</strong>) or from the command line:</p>
+<div class="listingblock">
+<div class="content">
+<pre>atr rsync opennlp x.y.z ./candidate/</pre>
+</div>
+</div>
+</li>
+<li>
+<p>Wait for the checks on the Compose page, or run:</p>
+<div class="listingblock">
+<div class="content">
+<pre>atr check wait opennlp x.y.z --timeout 300
+atr check status opennlp x.y.z --verbose
+atr check blockers opennlp x.y.z --members
+atr check concerns opennlp x.y.z --members</pre>
+</div>
+</div>
+</li>
+<li>
+<p>Fix every blocker (re-sign, re-checksum and re-upload the affected files). Read every concern: you acknowledge the remaining ones when you start the vote.
+ATR also asks for the full 40-character commit the sources were built from: <code>git rev-parse opennlp-x.y.z^{commit}</code>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
 <h3 id="check_the_release_artifacts">Check the Release Artifacts</h3>
+<div class="paragraph">
+<p>With <strong>ATR</strong>, the Compose page already shows the results of the signature, checksum, license and RAT checks.</p>
+</div>
 <div class="paragraph">
 <p>Perform basic checks against the release binary:</p>
 </div>
@@ -400,6 +623,18 @@ gpg --homedir . --output  apache-opennlp-x.y.z-src.tar.gz --decrypt apache-openn
 <li>
 <p>Check presence and appropriateness of <code>LICENSE</code>, <code>NOTICE</code>, and <code>README</code> files.</p>
 </li>
+<li>
+<p>Check that the build is reproducible: build the tag a second time and compare the checksums with the release candidate.
+The build takes all timestamps from <code>project.build.outputTimestamp</code>, so the archives must be identical:</p>
+<div class="listingblock">
+<div class="content">
+<pre>git clone --branch opennlp-x.y.z https://github.com/apache/opennlp.git opennlp-rebuild
+cd opennlp-rebuild
+./mvnw clean package -DskipTests -Papache-release -Dgpg.skip
+sha512sum opennlp-distr/target/apache-opennlp-x.y.z-*.tar.gz opennlp-distr/target/apache-opennlp-x.y.z-*.zip</pre>
+</div>
+</div>
+</li>
 </ul>
 </div>
 </div>
@@ -409,6 +644,27 @@ gpg --homedir . --output  apache-opennlp-x.y.z-src.tar.gz --decrypt apache-openn
 <ul>
 <li>
 <p>Notify the developer mailing list of a new version vote. Be sure to replace all values in <code>[]</code> with the appropriate values.</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>ATR:</strong> start the vote on the website (Compose page &#8594; <strong>Start voting</strong>) or from the command line. ATR sends the email to the list you choose, in your name.
+The website pre-fills the email from the project&#8217;s vote template (see <a href="#one-time-setup">One-time setup</a>). Review the text, and send.
+From the command line, write the whole email body yourself, based on the template below, and pass the subject line separately:</p>
+<div class="listingblock">
+<div class="content">
+<pre>atr vote start opennlp x.y.z -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Apache OpenNLP x.y.z Release Candidate" --body-file vote.txt</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Add <code>--concerns-noted &lt;keys&gt;</code> to acknowledge the remaining concerns. <code>--auto-publish</code> (PMC members only) publishes the files as soon as the vote is resolved;
+leave it out if you want to control when that happens. With ATR, use the ATR link to the candidate instead of the <code>dist/dev</code> link in the template.</p>
+</div>
+</li>
+<li>
+<p><strong>SVN:</strong> send the email yourself, using the template below.</p>
+</li>
+</ul>
+</div>
 </li>
 </ul>
 </div>
@@ -504,6 +760,10 @@ Thanks!
 <strong>Do not</strong> simply reply to the existing VOTE thread; use a separate email to clearly document the outcome.</p>
 </div>
 <div class="paragraph">
+<p>With <strong>ATR</strong>, do not send that email yourself: check ATR&#8217;s tally against the vote thread, then resolve the vote on the vote page (<strong>Resolve vote</strong>; this is the only way to resolve an email vote).
+<code>atr vote tabulate opennlp x.y.z</code> shows the tally from the command line. ATR emails the outcome to the list, and a passing vote moves the release to the Finish phase.</p>
+</div>
+<div class="paragraph">
 <p>Message Subject: [RESULT] [VOTE] Apache OpenNLP [version]</p>
 </div>
 <div class="listingblock">
@@ -542,6 +802,17 @@ To do this,</p>
 </li>
 </ol>
 </div>
+<div class="paragraph">
+<p><strong>ATR:</strong> then record the Maven Central release in ATR, on the Finish page (<strong>Verify a third-party distribution</strong>) or from the command line, once per artifact:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>atr distribution record opennlp x.y.z MAVEN org.apache.opennlp &lt;artifactId&gt; x.y.z</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>ATR can require this before it lets you announce.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="merge_the_release_branch">Merge the Release Branch</h3>
@@ -561,6 +832,9 @@ If you are using a GitHub Pull Request for this operation, <strong>do not squash
 </div>
 </div>
 <div class="paragraph">
+<p>With <strong>ATR</strong>, do not run <code>svn mv</code>: on the Finish page use <strong>Publish to ASF Distribution Area</strong>, and set the download path suffix to <code>opennlp-x.y.z</code> so the files end up where they always have. The field is pre-filled if you did the <a href="#one-time-setup">One-time setup</a>; check it before you publish. If it is empty the files land directly in <code>dist/release/opennlp/</code>, and you have to move them into <code>opennlp-x.y.z/</code> with one <code>svn mv</code> commit afterwards. If you started the vote with <code>--auto-publish</code>, ATR has already done this when the vote was resolved.</p>
+</div>
+<div class="paragraph">
 <p>This will make the release artifacts available on dist.apache.org and the artifacts will start replicating.</p>
 </div>
 </div>
@@ -570,7 +844,8 @@ If you are using a GitHub Pull Request for this operation, <strong>do not squash
 <p>To reduce the load on the ASF mirrors, projects are required to delete old releases (see <a href="https://www.apache.org/legal/release-policy.html#when-to-archive" class="bare">https://www.apache.org/legal/release-policy.html#when-to-archive</a>).</p>
 </div>
 <div class="paragraph">
-<p>Remove the old releases from SVN under <a href="https://dist.apache.org/repos/dist/release/opennlp/" class="bare">https://dist.apache.org/repos/dist/release/opennlp/</a>.</p>
+<p>Remove the old releases from SVN under <a href="https://dist.apache.org/repos/dist/release/opennlp/" class="bare">https://dist.apache.org/repos/dist/release/opennlp/</a>.
+This is also needed with ATR.</p>
 </div>
 </div>
 <div class="sect2">
@@ -696,6 +971,16 @@ opennlp.next.version=</code></pre>
 </li>
 <li>
 <p>Send announcement email to <a href="mailto:announce@apache.org">announce@apache.org</a>, <a href="mailto:dev@opennlp.apache.org">dev@opennlp.apache.org</a>, <a href="mailto:users@opennlp.apache.org">users@opennlp.apache.org</a>. This needs to be done from your @apache.org email address or the email will bounce from the announce list. Gmail forwarding can help here and is a snap to set up (<a href="https://gmailblog.blogspot.com/2009/07/send-mail-from-another-address-without.html" class="bare">https://gmailblog.blogspot.com/2009/07/send-mail-from-another-address-without.html</a>). It&#8217;s even easier than the instructions there as it will recognize your email address and default to Apache settings. It is important to include a description of what OpenNLP is as well as a link to the updated DOAP within the release announcement, this is so others know what OpenNLP is.</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>ATR:</strong> on the Finish page use <strong>Announce</strong>, or run <code>atr announce opennlp x.y.z -m <a href="mailto:announce@apache.org">announce@apache.org</a> --body-file announce.txt</code>, with the text below as the body. ATR sends it in your name.</p>
+</li>
+<li>
+<p><strong>SVN:</strong> send it yourself.</p>
+</li>
+</ul>
+</div>
 </li>
 </ul>
 </div>
@@ -745,6 +1030,9 @@ The Apache OpenNLP Team</pre>
 </li>
 <li>
 <p>Renaming the <code>opennlp-x.y.x</code> tag to <code>opennlp-x.y.z-RC1</code>.</p>
+</li>
+<li>
+<p><strong>ATR:</strong> resolving the vote as failed returns the release to the Compose phase. Upload the files of the next release candidate to the same release.</p>
 </li>
 </ul>
 </div>

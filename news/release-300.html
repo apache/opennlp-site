@@ -166,6 +166,25 @@
 <code>opennlp-tools</code> remains available as an aggregate of the core modules. The migration notes below describe what changes for users of 2.x.</p>
 </div>
 <div class="sect2">
+<h3 id="security_fixes">Security Fixes</h3>
+<div class="paragraph">
+<p>One security issue is addressed in this release.</p>
+</div>
+<div class="sect3">
+<h4 id="denial_of_service_via_inefficient_regular_expression_in_the_coordinate_name_finder_cve_2026_120404">Denial of service via inefficient regular expression in the coordinate name finder (CVE-2026-120404)</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The built-in regular expression name finder for latitude and longitude coordinates used a pattern that is vulnerable to excessive backtracking (CWE-1333).
+An attacker who can supply text that an application analyzes with this name finder can cause high CPU consumption, leading to denial of service.
+Affected are Apache OpenNLP 2.0.0 before 2.5.13 (<code>opennlp-tools</code>) and 3.0.0-M1 through 3.0.0-M6 (<code>opennlp-runtime</code>). Users are recommended to upgrade.
+Severity: moderate. Credit: Alex Palinkash (<a href="https://github.com/alex-sc" class="external" target="_blank" rel="noopener">alex-sc</a>).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
 <h3 id="highlights">Highlights</h3>
 <div class="paragraph">
 <p>Compared with 2.x, OpenNLP 3.0.0 brings:</p>
