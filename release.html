@@ -366,19 +366,6 @@ atr jwt refresh</pre>
 <li>
 <p>Log in on the website and check that the OpenNLP project is listed. The commands below use <code>opennlp</code> as its project key; check it on the project page.</p>
 </li>
-<li>
-<p>In the project settings, set <strong>Default download path suffix</strong> to <code>opennlp-{v2.7.0}</code>. It pre-fills the publish path. With the field empty ATR publishes
-the files straight into <code>dist/release/opennlp/</code>, and not into <code>opennlp-x.y.z/</code> as every earlier release did.</p>
-</li>
-<li>
-<p>ATR&#8217;s default vote and announcement emails do not contain everything our emails have (tag, Nexus staging repository, eval build, checklist,
-release notes, list of changes). Set the project&#8217;s templates once in the project settings (<strong>Vote</strong> and <strong>Announce</strong> tabs) from
-<code>dev-tools/atr/start-vote-template.txt</code> and <code>dev-tools/atr/announce-template.txt</code> in the OpenNLP repository, or edit the email before you send it.</p>
-</li>
-<li>
-<p>In the project policy, set <strong>Source excludes (lightweight)</strong> to the patterns in <code>dev-tools/atr/source-excludes-lightweight</code> (without the comments).
-They exclude the BSD-licensed Snowball stemmers from ATR&#8217;s license header check.</p>
-</li>
 </ol>
 </div>
 </div>
