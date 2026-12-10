@@ -529,7 +529,8 @@ The tag name format should be <strong>opennlp-x.y.z</strong>. This command creat
 <p>With <strong>ATR</strong>, do this instead of the previous section: the files are not committed to <code>dist/dev</code>.</p>
 </div>
 <div class="paragraph">
-<p>Take all <code>&#42;-src.&#42;</code> and <code>&#42;-bin.&#42;</code> files (<code>.tar.gz</code>, <code>.zip</code> and their <code>.asc</code> and <code>.sha512</code>) from <code>opennlp/opennlp-distr/target</code>.</p>
+<p>Take all <code>&#42;-src.&#42;</code> and <code>&#42;-bin.&#42;</code> files (<code>.tar.gz</code>, <code>.zip</code> and their <code>.asc</code> and <code>.sha512</code>) from <code>opennlp/opennlp-distr/target</code>.
+After <code>release:perform</code>, they are in <code>target/checkout/opennlp-distr/target</code>.</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -542,6 +543,19 @@ A failed vote returns the release to the Compose phase, so the version stays the
 <div class="listingblock">
 <div class="content">
 <pre>atr rsync opennlp x.y.z ./candidate/</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Alternatively, upload each file with <code>atr upload</code>, which also records the commit the sources were built from.
+Each upload creates a new ATR revision.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>COMMIT=$(git rev-parse 'opennlp-x.y.z^{commit}')
+cd target/checkout/opennlp-distr/target
+for f in apache-opennlp-x.y.z-*; do
+  atr upload opennlp x.y.z "$f" "$f" --source-commit "$COMMIT"
+done</pre>
 </div>
 </div>
 </li>
@@ -558,7 +572,8 @@ atr check concerns opennlp x.y.z --members</pre>
 </li>
 <li>
 <p>Fix every blocker (re-sign, re-checksum and re-upload the affected files). Read every concern: you acknowledge the remaining ones when you start the vote.
-ATR also asks for the full 40-character commit the sources were built from: <code>git rev-parse opennlp-x.y.z^{commit}</code>.</p>
+ATR also asks for the full 40-character commit the sources were built from: <code>git rev-parse opennlp-x.y.z^{commit}</code>.
+Without <code>--source-commit</code> at upload, set it with <code>atr release commit</code>.</p>
 </li>
 </ol>
 </div>
@@ -634,11 +649,14 @@ The website pre-fills the email from the project&#8217;s vote template (see <a h
 From the command line, write the whole email body yourself, based on the template below, and pass the subject line separately:</p>
 <div class="listingblock">
 <div class="content">
-<pre>atr vote start opennlp x.y.z -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Apache OpenNLP x.y.z Release Candidate" --body-file vote.txt</pre>
+<pre>atr vote start opennlp x.y.z --revision &lt;revision&gt; -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Apache OpenNLP x.y.z Release Candidate" --body-file vote.txt --concerns-noted atr.tasks.checks.license.headers</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Add <code>--concerns-noted &lt;keys&gt;</code> to acknowledge the remaining concerns. <code>--auto-publish</code> (PMC members only) publishes the files as soon as the vote is resolved;
+<p>ATR sends the body from <code>--body-file</code> unchanged: it does not replace the <code>{{&#8230;&#8203;}}</code> placeholders of the vote template, so replace them yourself.
+<code>atr revisions opennlp x.y.z</code> lists the revisions; the candidate page is <code>https://releases.apache.org/vote/opennlp/x.y.z</code>
+and the file manifest <code>https://releases.apache.org/manifest/opennlp/x.y.z/&lt;revision&gt;</code>.
+<code>--concerns-noted</code> takes the keys of the remaining concern groups, as listed by <code>atr check concerns opennlp x.y.z</code>. <code>--auto-publish</code> (PMC members only) publishes the files as soon as the vote is resolved;
 leave it out if you want to control when that happens. With ATR, use the ATR link to the candidate instead of the <code>dist/dev</code> link in the template.</p>
 </div>
 </li>
