@@ -135,4 +135,20 @@
     .contributor-legend {
         color: #bbb;
     }
+
+    .release-tabs.nav-tabs {
+        border-bottom-color: #555;
+    }
+    .release-tabs.nav-tabs > li > a:hover {
+        background: #333;
+        border-color: #555 #555 transparent;
+    }
+    .release-tabs.nav-tabs > li.active > a,
+    .release-tabs.nav-tabs > li.active > a:focus,
+    .release-tabs.nav-tabs > li.active > a:hover {
+        color: #eee;
+        background: #222;
+        border-color: #555 #555 transparent;
+        border-top-color: #f59523;
+    }
 }
