@@ -207,6 +207,7 @@ to binary archives. They are expected; acknowledge them when you start the vote.
 With *ATR*, do this instead of the previous section: the files are not committed to `dist/dev`.
 
 Take all `&#42;-src.&#42;` and `&#42;-bin.&#42;` files (`.tar.gz`, `.zip` and their `.asc` and `.sha512`) from `opennlp/opennlp-distr/target`.
+After `release:perform`, they are in `target/checkout/opennlp-distr/target`.
 
 . Start the release, on the website (*Draft -> Candidates -> Start a new release*) or with `atr release start opennlp x.y.z`.
   A failed vote returns the release to the Compose phase, so the version stays the same and the RC number only appears in the vote email.
@@ -214,6 +215,17 @@ Take all `&#42;-src.&#42;` and `&#42;-bin.&#42;` files (`.tar.gz`, `.zip` and th
 +
 ----
 atr rsync opennlp x.y.z ./candidate/
+----
++
+Alternatively, upload each file with `atr upload`, which also records the commit the sources were built from.
+Each upload creates a new ATR revision.
++
+----
+COMMIT=$(git rev-parse 'opennlp-x.y.z^{commit}')
+cd target/checkout/opennlp-distr/target
+for f in apache-opennlp-x.y.z-*; do
+  atr upload opennlp x.y.z "$f" "$f" --source-commit "$COMMIT"
+done
 ----
 . Wait for the checks on the Compose page, or run:
 +
@@ -225,6 +237,7 @@ atr check concerns opennlp x.y.z --members
 ----
 . Fix every blocker (re-sign, re-checksum and re-upload the affected files). Read every concern: you acknowledge the remaining ones when you start the vote.
   ATR also asks for the full 40-character commit the sources were built from: `git rev-parse opennlp-x.y.z^{commit}`.
+  Without `--source-commit` at upload, set it with `atr release commit`.
 
 === Check the Release Artifacts
 
@@ -278,10 +291,13 @@ sha512sum opennlp-distr/target/apache-opennlp-x.y.z-*.tar.gz opennlp-distr/targe
    From the command line, write the whole email body yourself, based on the template below, and pass the subject line separately:
 +
 ----
-atr vote start opennlp x.y.z -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Apache OpenNLP x.y.z Release Candidate" --body-file vote.txt
+atr vote start opennlp x.y.z --revision <revision> -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Apache OpenNLP x.y.z Release Candidate" --body-file vote.txt --concerns-noted atr.tasks.checks.license.headers
 ----
 +
-Add `--concerns-noted <keys>` to acknowledge the remaining concerns. `--auto-publish` (PMC members only) publishes the files as soon as the vote is resolved;
+ATR sends the body from `--body-file` unchanged: it does not replace the `{{...}}` placeholders of the vote template, so replace them yourself.
+`atr revisions opennlp x.y.z` lists the revisions; the candidate page is `\https://releases.apache.org/vote/opennlp/x.y.z`
+and the file manifest `\https://releases.apache.org/manifest/opennlp/x.y.z/<revision>`.
+`--concerns-noted` takes the keys of the remaining concern groups, as listed by `atr check concerns opennlp x.y.z`. `--auto-publish` (PMC members only) publishes the files as soon as the vote is resolved;
 leave it out if you want to control when that happens. With ATR, use the ATR link to the candidate instead of the `dist/dev` link in the template.
 ** *SVN:* send the email yourself, using the template below.
 
