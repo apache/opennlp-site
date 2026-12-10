@@ -159,7 +159,6 @@ atr jwt refresh
 |Start the vote |Compose page -> *Start voting* |`atr vote start opennlp x.y.z -m dev@opennlp.apache.org --subject ... --body-file vote.txt`
 |Read the tally |Vote page |`atr vote tabulate opennlp x.y.z`
 |Resolve the vote |Vote page -> *Resolve vote* (the only way for email votes) |not available for email votes
-|Record the Maven Central release |Finish page -> *Verify a third-party distribution* |`atr distribution record opennlp x.y.z MAVEN org.apache.opennlp <artifactId> x.y.z`
 |Publish to `dist/release` |Finish page -> *Publish to ASF Distribution Area* |add `--auto-publish` to `vote start` (PMC members only)
 |Announce |Finish page -> *Announce* |`atr announce opennlp x.y.z -m announce@apache.org --body-file announce.txt`
 |===
@@ -406,14 +405,6 @@ To do this,
 1. go to the https://repository.apache.org[repository server] and log in,
 2. go to the staging area and
 3. release the staging repository linked to this release.
-
-*ATR:* then record the Maven Central release in ATR, on the Finish page (*Verify a third-party distribution*) or from the command line, once per artifact:
-
-----
-atr distribution record opennlp x.y.z MAVEN org.apache.opennlp <artifactId> x.y.z
-----
-
-ATR can require this before it lets you announce.
 
 === Merge the Release Branch
 
