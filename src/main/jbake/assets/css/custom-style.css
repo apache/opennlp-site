@@ -272,3 +272,23 @@ div.qlist.qanda > ol > li {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color: #555;
 }
+/* Tabs of the release page, built by js/release-tabs.js */
+.release-tabs {
+    margin-top: 30px;
+}
+.release-tabs > li > a {
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 20px;
+}
+.release-tabs > li.active > a,
+.release-tabs > li.active > a:focus,
+.release-tabs > li.active > a:hover {
+    border-top: 3px solid #f59523;
+}
+.release-tab-content > .tab-pane {
+    padding-top: 10px;
+}
+.release-tab-content > .tab-pane > .sect1 > h2 {
+    display: none;
+}

@@ -24,6 +24,10 @@
 :toc:
 :toc-title: Content
 
+A release is built, signed and staged in Nexus in the same way, and is then put to a vote and published either through
+https://releases.apache.org[Apache Trusted Releases (ATR)] or in the classic way through the `dist/dev` and `dist/release` SVN areas.
+The preparation below applies to both. The steps from the release build to the announcement follow in one tab per way.
+
 == Release Preparation
 
 - Elect a release manager.
@@ -100,25 +104,25 @@ svn commit -m "Added Key for <name>" KEYS
 export GPG_TTY=$(tty)
 ----
 
-== Using Apache Trusted Releases (ATR)
+
+[#release-atr.release-tab]
+== Modern Release (ATR)
 
 https://releases.apache.org[ATR] is the ASF platform for staging, voting on and publishing releases. It replaces the `dist/dev`
 staging area, sends the vote and announcement emails on your behalf, and publishes the approved files to `dist/release`. It is currently
 in beta. ATR does *not* build or sign the artifacts and does *not* publish to Maven Central: building, signing and the Nexus staging
-repository work as described in the <<release-steps,Release Steps>>.
+repository work as in the classic release.
 
 [IMPORTANT]
 ====
-Pick one path for each release, ATR or SVN, and never mix them. The two paths diverge when the release candidate is staged, at the
-vote email, and again when publishing and announcing after the vote. The classic (SVN) steps below are unchanged; the parts marked *ATR* say what to do
-instead with ATR. Follow only the variant of the path you chose. Mixing them, for example staging in `dist/dev` and also starting the release in ATR, leaves two diverging
-copies of the release candidate. Inside ATR you are free to switch between the website and the command line.
+Use one way for a release, ATR or classic, and do not mix them. Staging a release candidate in `dist/dev` and also starting the release
+in ATR leaves two diverging copies of it. Within ATR, the website and the command line can be used interchangeably.
 ====
 
 Every ATR step can be done either on the *website* (https://releases.apache.org, log in with your ASF account) or from the
 *command line* with the `atr` client. Voting still happens on dev@opennlp.apache.org, and only votes from the OpenNLP PMC are binding.
 
-[#one-time-setup]
+[#atr-one-time-setup]
 === One-time setup
 
 . Register for the ASF multi-factor authentication at https://mfa.apache.org/.
@@ -141,6 +145,12 @@ atr jwt refresh
 `atr set tokens.pat` asks for the token without echoing it. Run `atr --help` or `atr docs` for the full command reference. The client is not yet stable, so do not use it in unattended scripts.
 . Log in on the website and check that the OpenNLP project is listed. The commands below use `opennlp` as its project key; check it on the project page.
 
+The project settings in ATR are shared by all release managers and are set once by a PMC member:
+
+* the vote and announcement templates, from `dev-tools/atr/start-vote-template.txt` and `dev-tools/atr/announce-template.txt` in the source repository;
+* the default download path suffix `+opennlp-{{VERSION}}+`, so that the files are published to `dist/release/opennlp/opennlp-x.y.z/`;
+* the policy *Source excludes (lightweight)*, from `dev-tools/atr/source-excludes-lightweight`, which excludes the Snowball stemmers from the license header check.
+
 === ATR operations at a glance
 
 [cols="1,2,3",options="header"]
@@ -161,17 +171,15 @@ atr jwt refresh
 ATR checks the archives with its own rules, not with our build configuration: the ASF license header word for word in source files,
 `This product includes software developed at The Apache Software Foundation` in `NOTICE`, and Apache RAT with its default settings.
 RAT reads exclusions only from the `.rat-excludes` file at the top of the source archive, which the build also uses.
-Files that need an exclusion from the license header check are listed in the project policy (see <<one-time-setup,One-time setup>>).
+Files that need an exclusion from the license header check are listed in the project policy (see <<atr-one-time-setup,One-time setup>>).
+If the source commit is recorded, ATR also compares the source archives with the tagged sources and reports files that are not in the tag.
 
-The binary archives get concerns for the JavaScript files that Javadoc generates in `docs/apidocs`, because ATR applies no exclusions
+The binary archives may get concerns for the JavaScript files that Javadoc generates in `docs/apidocs`, because ATR applies no exclusions
 to binary archives. They are expected; acknowledge them when you start the vote.
-
-[#release-steps]
-== Release Steps
 
 === Maven Release Preparation
 
-- Checkout the Apache OpenNLP main branch: +
+- Checkout the Apache OpenNLP main branch, or `opennlp-2.x` for a 2.x release: +
   `git clone git@github.com:apache/opennlp.git`
 - (Optional) Execute a complete test (it can take several hours): +
   `mvn test -DOPENNLP_DATA_DIR=/path/to/opennlp-test-data/ -Peval-tests`
@@ -179,7 +187,7 @@ to binary archives. They are expected; acknowledge them when you start the vote.
   https://ci-builds.apache.org/job/OpenNLP/job/eval-tests/
 - Do a trial build: +
   `mvn package -Papache-release,apache-gpg`
-- Switch to a new branch with a format like *rel-opennlp-x.y.z.*.
+- Switch to a new branch with a format like *rel-opennlp-x.y.z*.
 - Prepare the release: +
   `mvn release:prepare -Papache-release,apache-gpg` and answer the questions appropriately. +
   The tag name format should be *opennlp-x.y.z*. This command creates and pushes two new commits to the repository to reflect the version changes. It also tags the release and pushes the branch.
@@ -193,21 +201,11 @@ to binary archives. They are expected; acknowledge them when you start the vote.
 - This creates a staged repository at https://repository.apache.org/#stagingRepositories
 - Check the staged repository and if all looks well.
 - Close the staging repository but do *not* promote or release it at this time.
-- The build results are in `opennlp/target/checkout/target`. Do not modify or delete these files.
-
-=== Put the artifacts to dist/dev
-
-- Next, checkout the *svn* dist dev space from https://dist.apache.org/repos/dist/dev/opennlp/
-- Create a new folder `opennlp-x.y.z`.
-- Add all `&#42;-src.&#42;` and `&#42;-bin.&#42;` files from `opennlp/opennlp-distr/target` to newly created folder.
-- Commit the change set to the dist area. Check that the files are present in https://dist.apache.org/repos/dist/dev/opennlp/opennlp-x.y.z
+- The release archives are in `target/checkout/opennlp-distr/target`. Do not modify or delete these files.
 
 === Put the artifacts to ATR
 
-With *ATR*, do this instead of the previous section: the files are not committed to `dist/dev`.
-
-Take all `&#42;-src.&#42;` and `&#42;-bin.&#42;` files (`.tar.gz`, `.zip` and their `.asc` and `.sha512`) from `opennlp/opennlp-distr/target`.
-After `release:perform`, they are in `target/checkout/opennlp-distr/target`.
+Take all `&#42;-src.&#42;` and `&#42;-bin.&#42;` files (`.tar.gz`, `.zip` and their `.asc` and `.sha512`) from `target/checkout/opennlp-distr/target`.
 
 . Start the release, on the website (*Draft -> Candidates -> Start a new release*) or with `atr release start opennlp x.y.z`.
   A failed vote returns the release to the Compose phase, so the version stays the same and the RC number only appears in the vote email.
@@ -241,7 +239,355 @@ atr check concerns opennlp x.y.z --members
 
 === Check the Release Artifacts
 
-With *ATR*, the Compose page already shows the results of the signature, checksum, license and RAT checks.
+The Compose page shows the results of the signature, checksum, license and RAT checks. In addition:
+
+- Check presence and appropriateness of `LICENSE`, `NOTICE`, and `README` files.
+- Check that the build is reproducible: build the tag a second time and compare the checksums with the release candidate.
+  The build takes all timestamps from `project.build.outputTimestamp`, so the archives must be identical:
++
+----
+git clone --branch opennlp-x.y.z https://github.com/apache/opennlp.git opennlp-rebuild
+cd opennlp-rebuild
+./mvnw clean package -DskipTests -Papache-release -Dgpg.skip
+sha512sum opennlp-distr/target/apache-opennlp-x.y.z-*.tar.gz opennlp-distr/target/apache-opennlp-x.y.z-*.zip
+----
+
+=== Create a VOTE Thread
+
+Start the vote on the website (Compose page -> *Start voting*) or from the command line. ATR sends the email to the list you choose, in your name.
+
+The vote email is based on the project's vote template below, which is kept in `dev-tools/atr/start-vote-template.txt` in the source repository.
+It contains two kinds of values:
+
+* Values in `[]` are filled in by the release manager:
+** `[Add a summary to highlight notable changes]`: a short list of the notable changes, with their issue numbers;
+** `[the hash of the tag commit]`: `git rev-parse 'opennlp-x.y.z^{commit}'`;
+** `[REPO_NUM]`: the number of the closed Nexus staging repository, for example `1077` for `orgapacheopennlp-1077`;
+** `[Link to the GitHub release notes]`: the closed issues of the release milestone, `\https://github.com/apache/opennlp/milestone/<number>?closed=1`;
+** `[BUILD_NUM]`: the number of the eval build for the tag on Jenkins.
+* Values in `+{...}+` are placeholders of ATR. The website replaces them when it pre-fills the email. From the command line they are *not* replaced,
+  so replace them yourself:
++
+[cols="1,3",options="header"]
+|===
+|Placeholder |Value
+|`+{PROJECT_NAME}+` |`OpenNLP`
+|`+{VERSION}+` |the release version, `x.y.z`
+|`+{REVISION}+` |the ATR revision to vote on, the latest one listed by `atr revisions opennlp x.y.z`, for example `00013`
+|`+{REVIEW_URL}+` |`\https://releases.apache.org/vote/opennlp/x.y.z`
+|`+{MANIFEST_URL}+` |`\https://releases.apache.org/manifest/opennlp/x.y.z/<revision>`
+|`+{KEYS_FILE}+` |`\https://downloads.apache.org/opennlp/KEYS`
+|`+{COMMIT_PARAGRAPH}+` |a paragraph `The recorded source commit is:` followed by the commit hash, if the source commit is recorded; otherwise nothing
+|`+{FIRST_ROUND_THREAD}+` |nothing (only used for second-round votes of podlings)
+|`+{VOTE_INSTRUCTIONS}+` |`You can vote on ATR at the URL above, or manually by replying to this email.`
+|`+{DURATION}+` |`72`
+|`+{RELEASE_CHECKLIST}+` |nothing
+|`+{YOUR_FULL_NAME}+`, `+{YOUR_ASF_ID}+` |your name and ASF ID
+|===
+
+Message Subject: [VOTE] Release Apache OpenNLP x.y.z
+
+----
+Hi folks,
+
+I'd like to call a vote on releasing the following artifacts as
+Apache {{PROJECT_NAME}} {{VERSION}}. This vote is being conducted using a
+Beta version of the Apache Trusted Releases (ATR) platform.
+Please report any bugs or issues to the ASF Tooling team.
+
+[Add a summary to highlight notable changes]
+
+Thank you to everyone who contributed to this release, including all of
+our users and the people who submitted bug reports, contributed code or
+documentation enhancements.
+
+The release was made using the OpenNLP release process, documented on the
+website:
+
+  https://opennlp.apache.org/release.html
+
+The page of the release candidate from ATR revision {{REVISION}},
+which includes the source and binary archives, can be found at:
+
+  {{REVIEW_URL}}
+
+The file manifest for ATR revision {{REVISION}}, including file digests,
+can be found at:
+
+  {{MANIFEST_URL}}
+
+The release artifacts are signed with one or more OpenPGP keys from:
+
+  {{KEYS_FILE}}
+{{COMMIT_PARAGRAPH}}{{FIRST_ROUND_THREAD}}
+The release was made from the git tag opennlp-{{VERSION}}:
+
+  https://github.com/apache/opennlp/releases/tag/opennlp-{{VERSION}}
+
+Tag hash: [the hash of the tag commit]
+
+The Nexus staging repository is here:
+
+  https://repository.apache.org/content/repositories/orgapacheopennlp-[REPO_NUM]
+
+To use it in a Maven build, set the OpenNLP version to {{VERSION}} and add
+the repository to your settings.xml or pom.xml:
+
+  <repositories>
+    <repository>
+      <id>opennlp-{{VERSION}}-rc</id>
+      <name>Testing OpenNLP {{VERSION}} release candidate</name>
+      <url>https://repository.apache.org/content/repositories/orgapacheopennlp-[REPO_NUM]</url>
+    </repository>
+  </repositories>
+
+Release notes:
+
+  [Link to the GitHub release notes]
+
+The results of the eval tests for the tag can be found here:
+
+  https://ci-builds.apache.org/job/OpenNLP/job/eval-tests-releases/[BUILD_NUM]/
+
+Checklist for reference:
+
+[ ] Both source (tar.gz/zip) and binary artifacts (tar.gz/zip) are present,
+    along with .asc and .sha512 files for each.
+[ ] PGP signatures are valid for the release artifacts using the KEYS file.
+[ ] SHA512 checksums are correct and verified.
+[ ] LICENSE and NOTICE files exist and are accurate.
+[ ] No unexpected binary files in the source release.
+[ ] All source files have appropriate ASF headers (excluding generated files
+    and legacy files).
+[ ] Build completes successfully from source and the instructions to do so
+    are clear.
+
+When voting, please list the actions taken to verify the release.
+
+Please vote on releasing these packages as Apache OpenNLP {{VERSION}}:
+
+[ ] +1 Release this package
+[ ] +0 Abstain
+[ ] -1 Do not release this package (please provide specific comments)
+
+{{VOTE_INSTRUCTIONS}}
+
+The vote is open for at least {{DURATION}} hours. Only votes from the
+OpenNLP PMC are binding, but everyone is welcome to check the release
+candidate and vote. The vote passes if at least three binding +1 votes are
+cast.
+
+{{RELEASE_CHECKLIST}}
+Thanks,
+{{YOUR_FULL_NAME}} ({{YOUR_ASF_ID}})
+----
+
+From the command line, pass the subject and the body separately:
+
+----
+atr vote start opennlp x.y.z --revision <revision> -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Release Apache OpenNLP x.y.z" --body-file vote.txt --concerns-noted <keys>
+----
+
+`--concerns-noted` takes the comma-separated keys of all concern groups, for example `atr.tasks.checks.license.headers`.
+`atr check concerns opennlp x.y.z` lists them, but the client evaluates at most 1000 checks, so the list may be incomplete. If a group is missing, ATR refuses
+to start the vote and names it; its key has the form `atr.tasks.checks.<module>.<check>`, for example `atr.tasks.checks.rat.check` for the RAT check.
+The Compose page shows all concerns.
+`--auto-publish` (PMC members only) publishes the files as soon as the vote is resolved; leave it out if you want to control when that happens.
+
+=== After a Successful Vote
+
+The vote is successful if at least 3 _+1_ votes are received from OpenNLP PMC members after a minimum of 72 hours of sending the vote email.
+
+Check ATR's tally against the vote thread, then resolve the vote on the vote page (*Resolve vote*; this is the only way to resolve an email vote).
+`atr vote tabulate opennlp x.y.z` shows the tally from the command line. ATR emails the outcome to the list, and a passing vote moves the release to the Finish phase.
+Do not send a separate result email.
+
+==== Release Nexus Staging Repository
+
+Release the staging repository. This will make the artifacts available in the Maven Central repository.
+To do this,
+
+1. go to the https://repository.apache.org[repository server] and log in,
+2. go to the staging area and
+3. release the staging repository linked to this release.
+
+==== Merge the Release Branch
+
+Merge the release branch into `main` or the maintenance branch for the 2.x release: `opennlp-2.x`.
+If you are using a GitHub Pull Request for this operation, *do not squash the commits*. Use *rebase* instead.
+
+==== Publish to the ASF Distribution Area
+
+On the Finish page use *Publish to ASF Distribution Area*, and check that the download path suffix is `opennlp-x.y.z`, so that the files
+end up in `dist/release/opennlp/opennlp-x.y.z/`. If the field is empty, the files land directly in `dist/release/opennlp/`, and you have to move them into
+`opennlp-x.y.z/` with one `svn mv` commit afterwards. If you started the vote with `--auto-publish`, ATR has already done this when the vote was resolved.
+
+This will make the release artifacts available on dist.apache.org and the artifacts will start replicating.
+
+==== Delete Old Release(s)
+
+To reduce the load on the ASF mirrors, projects are required to delete old releases (see https://www.apache.org/legal/release-policy.html#when-to-archive).
+
+Remove the old releases from SVN under https://dist.apache.org/repos/dist/release/opennlp/.
+
+==== Update the Website
+
+Update the website once the new version appears in the Apache download mirrors (keep checking https://www.apache.org/dyn/closer.cgi/opennlp until you see something):
+
+. Update the `jbake.properties` file to include the new version numbers:
++
+----
+opennlp.version=
+opennlp.next.version=
+----
+. Add a new artifactItem in the pom.xml for the new OpenNLP release. This pulls in the details and javadocs for the new version when the site is built:
++
+[source,xml,indent=0,subs=attributes+]
+----
+<artifactItem>
+  <groupId>org.apache.opennlp</groupId>
+  <artifactId>opennlp-distr</artifactId>
+  [version]${project.version}</version>
+  <overWrite>false</overWrite>
+  <type>zip</type>
+  <classifier>bin</classifier>
+  <outputDirectory>${project.build.directory}/distr/x.y.z</outputDirectory>
+</artifactItem>
+----
+. Move the last version's links to the documentation to the Legacy Documentation (https://opennlp.apache.org/docs/legacy.html) page. Add the following lines at the beginning of `docs/legacy.ad`:
++
+----
+=== Apache OpenNLP ${previous.release} documentation
+* link:/docs/${previous.release}/manual/opennlp.html[Apache OpenNLP Manual]
+* link:/docs/${previous.release}/apidocs/opennlp-tools/index.html[Apache OpenNLP Tools Javadoc]
+* link:/docs/${previous.release}/apidocs/opennlp-tools-models/index.html[Apache OpenNLP Tools Models Javadoc]
+* link:/docs/${previous.release}/apidocs/opennlp-uima/index.html[Apache OpenNLP UIMA Javadoc]
+* link:/docs/${previous.release}/apidocs/opennlp-morfologik-addon/index.html[Apache OpenNLP Morfologik Addon Javadoc]
+----
+. Update the `main.yml` in `.github` to force a check on the docs for this new version.
+. Update the `doap_opennlp.rdf` file to reflect the new version number and release date.
+. Add a news item in `news/release-{xyz}.ad` by copying the content from OpenNLP project `opennlp-distr/src/README`.
+. Commit the website changes, rebuild opennlp-site and redeploy the site (if Automatic Buildbot doesn't kick in).
+. Test and review the website. Test that all download links are working. Test that the documentation is updated and can be viewed.
+
+==== Create a GitHub Release
+
+After merging the release branch, create a new GitHub release for the corresponding tag.
+
+This step is important because it allows automation tools to detect and process the release, enabling the generation of changelogs and release notes automatically.
+
+Make sure the GitHub release includes a summary of key changes. For a complete list of updates, refer to the official changelog on the website.
+
+==== Post-Release Steps
+
+- Log the new version at https://reporter.apache.org/addrelease.html?opennlp.
+- Close the present release ticket in https://issues.apache.org/jira/browse/OPENNLP[JIRA].
+- Announce the release to announce@apache.org, dev@opennlp.apache.org and users@opennlp.apache.org: on the Finish page use *Announce*,
+  or run the command below. ATR sends the email in your name. It is important to include a description of what OpenNLP is as well as a link
+  to the updated DOAP within the release announcement, this is so others know what OpenNLP is.
++
+----
+atr announce opennlp x.y.z -m announce@apache.org --cc dev@opennlp.apache.org --cc users@opennlp.apache.org --body-file announce.txt
+----
+
+The announcement is based on the project's announcement template below, kept in `dev-tools/atr/announce-template.txt` in the source repository.
+Replace `[Add the main changes of this release]` with the main changes. The website replaces the `+{...}+` placeholders; from the command line,
+a body passed with `--body-file` is sent unchanged, so replace them yourself: `+{COMMITTEE}+` and `+{PROJECT_NAME}+` with `OpenNLP`,
+`+{HOMEPAGE}+` with `\https://opennlp.apache.org`, `+{DOWNLOAD_PAGE}+` with `\https://opennlp.apache.org/download.html`,
+`+{DOWNLOAD_URL}+` with `\https://downloads.apache.org/opennlp/opennlp-x.y.z/`, `+{BUG_DATABASE}+` with `\https://github.com/apache/opennlp/issues`,
+and `+{VERSION}+`, `+{YOUR_FULL_NAME}+` and `+{YOUR_ASF_ID}+` as in the vote email.
+
+Message Subject: [ANNOUNCE] Apache OpenNLP x.y.z released
+
+----
+The Apache {{COMMITTEE}} team is pleased to announce the release of
+Apache {{PROJECT_NAME}} {{VERSION}}.
+
+The Apache OpenNLP library is a machine learning based toolkit for the
+processing of natural language text. It supports the most common NLP
+tasks, such as tokenization, sentence segmentation, part-of-speech
+tagging, named entity extraction, chunking, and parsing. You can read more
+about Apache OpenNLP on the project website:
+
+  {{HOMEPAGE}}
+
+The binary and source distributions are listed on our download page:
+
+  {{DOWNLOAD_PAGE}}
+
+They are also available from the Apache download area:
+
+  {{DOWNLOAD_URL}}
+
+The OpenNLP library is distributed by Maven Central as well. See the Maven
+dependency page for more details:
+
+  https://opennlp.apache.org/maven-dependency.html
+
+Changes in this version:
+
+[Add the main changes of this release]
+
+For a complete list of fixed bugs and improvements please see the
+RELEASE_NOTES file included in the distribution. Please let us know [1] if
+you encounter any problems.
+
+On behalf of the Apache {{COMMITTEE}} team,
+{{YOUR_FULL_NAME}} ({{YOUR_ASF_ID}})
+
+[1] {{BUG_DATABASE}}
+----
+
+=== After an Unsuccessful Vote
+
+The release vote may fail due to an issue discovered in the release candidate. If the vote fails the release should be canceled by:
+
+- Resolving the vote as failed on the vote page. This returns the release to the Compose phase.
+- Dropping the staging repository at https://repository.apache.org/.
+- Renaming the `opennlp-x.y.z` tag to `opennlp-x.y.z-RC1`.
+
+A new release candidate can now be prepared. Upload its files to the same release in ATR, and start a new vote as described above.
+
+[#release-classic.release-tab]
+== Classic Release (SVN)
+
+The release candidate is staged in the `dist/dev` SVN area, the release manager sends the vote, result and announcement emails,
+and the approved files are moved to `dist/release` with SVN.
+
+=== Maven Release Preparation
+
+- Checkout the Apache OpenNLP main branch, or `opennlp-2.x` for a 2.x release: +
+  `git clone git@github.com:apache/opennlp.git`
+- (Optional) Execute a complete test (it can take several hours): +
+  `mvn test -DOPENNLP_DATA_DIR=/path/to/opennlp-test-data/ -Peval-tests`
+- Check the current results of the eval build on the ASF Jenkins CI: +
+  https://ci-builds.apache.org/job/OpenNLP/job/eval-tests/
+- Do a trial build: +
+  `mvn package -Papache-release,apache-gpg`
+- Switch to a new branch with a format like *rel-opennlp-x.y.z*.
+- Prepare the release: +
+  `mvn release:prepare -Papache-release,apache-gpg` and answer the questions appropriately. +
+  The tag name format should be *opennlp-x.y.z*. This command creates and pushes two new commits to the repository to reflect the version changes. It also tags the release and pushes the branch.
+- Start an eval build for the tag via +
+  https://ci-builds.apache.org/job/OpenNLP/job/eval-tests-releases/ (build can take several hours)
+
+=== Perform the Release
+
+- Perform the release: +
+  `mvn release:perform -Papache-release,apache-gpg`
+- This creates a staged repository at https://repository.apache.org/#stagingRepositories
+- Check the staged repository and if all looks well.
+- Close the staging repository but do *not* promote or release it at this time.
+- The release archives are in `target/checkout/opennlp-distr/target`. Do not modify or delete these files.
+
+=== Put the artifacts to dist/dev
+
+- Next, checkout the *svn* dist dev space from https://dist.apache.org/repos/dist/dev/opennlp/
+- Create a new folder `opennlp-x.y.z`.
+- Add all `&#42;-src.&#42;` and `&#42;-bin.&#42;` files from `target/checkout/opennlp-distr/target` to newly created folder.
+- Commit the change set to the dist area. Check that the files are present in https://dist.apache.org/repos/dist/dev/opennlp/opennlp-x.y.z
+
+=== Check the Release Artifacts
 
 Perform basic checks against the release binary:
 
@@ -285,21 +631,7 @@ sha512sum opennlp-distr/target/apache-opennlp-x.y.z-*.tar.gz opennlp-distr/targe
 
 === Create a VOTE Thread
 
-- Notify the developer mailing list of a new version vote. Be sure to replace all values in `[]` with the appropriate values.
-** *ATR:* start the vote on the website (Compose page -> *Start voting*) or from the command line. ATR sends the email to the list you choose, in your name.
-   The website pre-fills the email from the project's vote template (see <<one-time-setup,One-time setup>>). Review the text, and send.
-   From the command line, write the whole email body yourself, based on the template below, and pass the subject line separately:
-+
-----
-atr vote start opennlp x.y.z --revision <revision> -m dev@opennlp.apache.org -d 72 --subject "[VOTE] Apache OpenNLP x.y.z Release Candidate" --body-file vote.txt --concerns-noted atr.tasks.checks.license.headers
-----
-+
-ATR sends the body from `--body-file` unchanged: it does not replace the `{{...}}` placeholders of the vote template, so replace them yourself.
-`atr revisions opennlp x.y.z` lists the revisions; the candidate page is `\https://releases.apache.org/vote/opennlp/x.y.z`
-and the file manifest `\https://releases.apache.org/manifest/opennlp/x.y.z/<revision>`.
-`--concerns-noted` takes the keys of the remaining concern groups, as listed by `atr check concerns opennlp x.y.z`. `--auto-publish` (PMC members only) publishes the files as soon as the vote is resolved;
-leave it out if you want to control when that happens. With ATR, use the ATR link to the candidate instead of the `dist/dev` link in the template.
-** *SVN:* send the email yourself, using the template below.
+Notify the developer mailing list of a new version vote. Be sure to replace all values in `[]` with the appropriate values.
 
 Message Subject: [VOTE] Apache OpenNLP [version] Release Candidate
 
@@ -377,15 +709,12 @@ Thanks!
 <Your-Name>
 ----
 
-== After a Successful Vote
+=== After a Successful Vote
 
 The vote is successful if at least 3 _+1_ votes are received from OpenNLP PMC members after a minimum of 72 hours of sending the vote email.
 
 Announce the voting results by sending a *new* email to the mailing list.
 *Do not* simply reply to the existing VOTE thread; use a separate email to clearly document the outcome.
-
-With *ATR*, do not send that email yourself: check ATR's tally against the vote thread, then resolve the vote on the vote page (*Resolve vote*; this is the only way to resolve an email vote).
-`atr vote tabulate opennlp x.y.z` shows the tally from the command line. ATR emails the outcome to the list, and a passing vote moves the release to the Finish phase.
 
 Message Subject: [RESULT] [VOTE] Apache OpenNLP [version]
 
@@ -403,10 +732,9 @@ this vote passes with the following +1 being cast:
 Thanks to all voters. I'll proceed with the steps.
 
 <Your-Name>
-
 ----
 
-=== Release Nexus Staging Repository
+==== Release Nexus Staging Repository
 
 Release the staging repository. This will make the artifacts available in the Maven Central repository.
 To do this,
@@ -415,12 +743,12 @@ To do this,
 2. go to the staging area and
 3. release the staging repository linked to this release.
 
-=== Merge the Release Branch
+==== Merge the Release Branch
 
 Merge the release branch into `main` or the maintenance branch for the 2.x release: `opennlp-2.x`.
 If you are using a GitHub Pull Request for this operation, *do not squash the commits*. Use *rebase* instead.
 
-=== Commit Distribution to SVN
+==== Commit Distribution to SVN
 
 Move the distribution from dist/dev to dist/release via SVN
 
@@ -428,34 +756,26 @@ Move the distribution from dist/dev to dist/release via SVN
 svn mv https://dist.apache.org/repos/dist/dev/opennlp/opennlp-x.y.z https://dist.apache.org/repos/dist/release/opennlp/opennlp-x.y.z -m "Release OpenNLP x.y.z"
 ----
 
-With *ATR*, do not run `svn mv`: on the Finish page use *Publish to ASF Distribution Area*, and set the download path suffix to `opennlp-x.y.z` so the files end up where they always have. The field is pre-filled if you did the <<one-time-setup,One-time setup>>; check it before you publish. If it is empty the files land directly in `dist/release/opennlp/`, and you have to move them into `opennlp-x.y.z/` with one `svn mv` commit afterwards. If you started the vote with `--auto-publish`, ATR has already done this when the vote was resolved.
-
 This will make the release artifacts available on dist.apache.org and the artifacts will start replicating.
 
-=== Delete Old Release(s)
+==== Delete Old Release(s)
 
 To reduce the load on the ASF mirrors, projects are required to delete old releases (see https://www.apache.org/legal/release-policy.html#when-to-archive).
 
 Remove the old releases from SVN under https://dist.apache.org/repos/dist/release/opennlp/.
-This is also needed with ATR.
 
-=== Update the Website
+==== Update the Website
 
 Update the website once the new version appears in the Apache download mirrors (keep checking https://www.apache.org/dyn/closer.cgi/opennlp until you see something):
 
-==== Update jbake.properties
-
-Update the `jbake.properties` file to include the new version numbers:
-
-```
+. Update the `jbake.properties` file to include the new version numbers:
++
+----
 opennlp.version=
 opennlp.next.version=
-```
-
-==== Add New Artifact Item
-
-Add a new artifactItem in the pom.xml for the new OpenNLP release. (This automatically pulls in the details and javadocs for the new version when the site is built.):
-
+----
+. Add a new artifactItem in the pom.xml for the new OpenNLP release. This pulls in the details and javadocs for the new version when the site is built:
++
 [source,xml,indent=0,subs=attributes+]
 ----
 <artifactItem>
@@ -468,11 +788,8 @@ Add a new artifactItem in the pom.xml for the new OpenNLP release. (This automat
   <outputDirectory>${project.build.directory}/distr/x.y.z</outputDirectory>
 </artifactItem>
 ----
-
-==== Update Documentation Links
-
-Move the last version's links to the documentation to the Legacy Documentation (https://opennlp.apache.org/docs/legacy.html) page. Add the following lines at the beginning of `docs/legacy.ad`:
-
+. Move the last version's links to the documentation to the Legacy Documentation (https://opennlp.apache.org/docs/legacy.html) page. Add the following lines at the beginning of `docs/legacy.ad`:
++
 ----
 === Apache OpenNLP ${previous.release} documentation
 * link:/docs/${previous.release}/manual/opennlp.html[Apache OpenNLP Manual]
@@ -481,26 +798,13 @@ Move the last version's links to the documentation to the Legacy Documentation (
 * link:/docs/${previous.release}/apidocs/opennlp-uima/index.html[Apache OpenNLP UIMA Javadoc]
 * link:/docs/${previous.release}/apidocs/opennlp-morfologik-addon/index.html[Apache OpenNLP Morfologik Addon Javadoc]
 ----
+. Update the `main.yml` in `.github` to force a check on the docs for this new version.
+. Update the `doap_opennlp.rdf` file to reflect the new version number and release date.
+. Add a news item in `news/release-{xyz}.ad` by copying the content from OpenNLP project `opennlp-distr/src/README`.
+. Commit the website changes, rebuild opennlp-site and redeploy the site (if Automatic Buildbot doesn't kick in).
+. Test and review the website. Test that all download links are working. Test that the documentation is updated and can be viewed.
 
-==== Update main.yml
-
-- Update the `main.yml` in `.github` to force a check on the docs for this new version.
-
-==== Update doap_opennlp.rdf
-
-- Update the `doap_opennlp.rdf` file to reflect the new version number and release date.
-
-==== Add News Item
-
-- Add a news item in `news/release-{xyz}.ad` by copying the content from OpenNLP project `opennlp-distr/src/README`.
-
-==== Commit Website Changes.
-
-- Commit the website changes.
-- Rebuild opennlp-site and redeploy the site (if Automatic Buildbot doesn't kick in)
-- Test and review the website. Test that all download links are working. Test that the documentation is updated and can be viewed
-
-=== Create a GitHub Release
+==== Create a GitHub Release
 
 After merging the release branch, create a new GitHub release for the corresponding tag.
 
@@ -508,13 +812,11 @@ This step is important because it allows automation tools to detect and process 
 
 Make sure the GitHub release includes a summary of key changes. For a complete list of updates, refer to the official changelog on the website.
 
-=== Post-Release Steps
+==== Post-Release Steps
 
 - Log the new version at https://reporter.apache.org/addrelease.html?opennlp.
 - Close the present release ticket in https://issues.apache.org/jira/browse/OPENNLP[JIRA].
 - Send announcement email to announce@apache.org, dev@opennlp.apache.org, users@opennlp.apache.org. This needs to be done from your @apache.org email address or the email will bounce from the announce list. Gmail forwarding can help here and is a snap to set up (https://gmailblog.blogspot.com/2009/07/send-mail-from-another-address-without.html). It's even easier than the instructions there as it will recognize your email address and default to Apache settings. It is important to include a description of what OpenNLP is as well as a link to the updated DOAP within the release announcement, this is so others know what OpenNLP is.
-** *ATR:* on the Finish page use *Announce*, or run `atr announce opennlp x.y.z -m announce@apache.org --body-file announce.txt`, with the text below as the body. ATR sends it in your name.
-** *SVN:* send it yourself.
 
 ----
 Title: [ANNOUNCE] OpenNLP <version> released
@@ -540,13 +842,12 @@ For a complete list of fixed bugs and improvements please see the RELEASE_NOTES 
 The Apache OpenNLP Team
 ----
 
-== After an Unsuccessful Vote
+=== After an Unsuccessful Vote
 
 The release vote may fail due to an issue discovered in the release candidate. If the vote fails the release should be canceled by:
 
 - Sending an email to dev@opennlp.apache.org on the VOTE thread notifying of the vote's cancellation.
 - Dropping the staging repository at https://repository.apache.org/.
 - Renaming the `opennlp-x.y.x` tag to `opennlp-x.y.z-RC1`.
-- *ATR:* resolving the vote as failed returns the release to the Compose phase. Upload the files of the next release candidate to the same release.
 
 A new release candidate can now be prepared. When complete, a new VOTE thread can be started as described in the steps above.
