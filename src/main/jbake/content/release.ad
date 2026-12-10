@@ -140,13 +140,6 @@ atr jwt refresh
 +
 `atr set tokens.pat` asks for the token without echoing it. Run `atr --help` or `atr docs` for the full command reference. The client is not yet stable, so do not use it in unattended scripts.
 . Log in on the website and check that the OpenNLP project is listed. The commands below use `opennlp` as its project key; check it on the project page.
-. In the project settings, set *Default download path suffix* to `opennlp-{{VERSION}}`. It pre-fills the publish path. With the field empty ATR publishes
-  the files straight into `dist/release/opennlp/`, and not into `opennlp-x.y.z/` as every earlier release did.
-. ATR's default vote and announcement emails do not contain everything our emails have (tag, Nexus staging repository, eval build, checklist,
-  release notes, list of changes). Set the project's templates once in the project settings (*Vote* and *Announce* tabs) from
-  `dev-tools/atr/start-vote-template.txt` and `dev-tools/atr/announce-template.txt` in the OpenNLP repository, or edit the email before you send it.
-. In the project policy, set *Source excludes (lightweight)* to the patterns in `dev-tools/atr/source-excludes-lightweight` (without the comments).
-  They exclude the BSD-licensed Snowball stemmers from ATR's license header check.
 
 === ATR operations at a glance
 
