@@ -1,0 +1,65 @@
+////
+   Licensed to the Apache Software Foundation (ASF) under one
+   or more contributor license agreements.  See the NOTICE file
+   distributed with this work for additional information
+   regarding copyright ownership.  The ASF licenses this file
+   to you under the Apache License, Version 2.0 (the
+   "License"); you may not use this file except in compliance
+   with the License.  You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing,
+   software distributed under the License is distributed on an
+   "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+   KIND, either express or implied.  See the License for the
+   specific language governing permissions and limitations
+   under the License.
+////
+= Apache OpenNLP 3.0.1 released
+Apache OpenNLP
+2026-12-13
+:jbake-type: post
+:jbake-tags: community
+:jbake-status: published
+:category: news
+:idprefix:
+
+The Apache OpenNLP team is pleased to announce the release of Apache OpenNLP 3.0.1.
+
+The Apache OpenNLP library is a machine learning based toolkit for the processing of natural language text.
+
+It supports the most common NLP tasks, such as tokenization, sentence segmentation, part-of-speech tagging, named entity extraction, chunking, parsing, and coreference resolution.
+
+Apache OpenNLP 3.0.1 binary and source distributions are available for download from our link:/download.html[download page].
+
+The OpenNLP library is distributed by Maven Central as well. See the link:/maven-dependency.html[Maven dependency] page for more details.
+
+== What's new in Apache OpenNLP 3.0.1
+
+This is a *maintenance release* on the 3.x line. It requires Java 21.
+
+=== Highlights
+
+* *Model loading*: invalid outcome-pattern counts and outcome indices are rejected, and the decompressed size and compression ratio of model packages are limited.
+* *Model downloads*: `DownloadUtil` stores a downloaded model only after its checksum has been verified, so concurrent or interrupted downloads leave no partial file, and callers in the same JVM wait for a download in progress.
+* Training data and model text are read and written as UTF-8 instead of the platform default charset.
+* `GISModel` computes stable probabilities for extreme weights.
+* *Tokenization and spans*: BILOU span recovery, empty spans in the name codecs, line-break offsets in `SimpleTokenizer`, escaped separators in the dependency parser features, and the Catalan middle dot.
+* *ONNX*: `SessionOptions` stay open until `AbstractDL` is closed, and native platform errors are easier to diagnose.
+* *Build*: the build is reproducible, the source release passes the RAT check of Apache Trusted Releases, and the JMH benchmarks moved to the link:https://github.com/apache/opennlp-benchmarks[opennlp-benchmarks,role=external,window=_blank] repository.
+
+=== Notes
+
+* A model package that exceeds the decompression limits, or whose outcome patterns are inconsistent, fails to load.
+* `BrownCluster.serialize` and `WordClusterDictionary.serialize` now write UTF-8, as they already read it.
+
+=== Dependency Updates
+* ONNX Runtime 1.32.0
+* Apache Commons Secure XML 1.1.1
+* Maven 3.10.2 via the Maven Wrapper
+
+For further details, check the full list of changes in the link:https://github.com/apache/opennlp/releases/tag/opennlp-3.0.1[GitHub release notes,role=external,window=_blank]
+or the link:https://github.com/apache/opennlp/compare/opennlp-3.0.0...opennlp-3.0.1[changes since 3.0.0,role=external,window=_blank].
+
+--The Apache OpenNLP Team
