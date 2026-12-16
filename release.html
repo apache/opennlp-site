@@ -189,10 +189,7 @@ The preparation below applies to both. The steps from the release build to the a
 <p>Elect a release manager.</p>
 </li>
 <li>
-<p>Create a ticket for a new release in <a href="https://issues.apache.org/jira/browse/OPENNLP">JIRA</a>. If you do not have permission to do so just ask to be given permissions on the mailing list.</p>
-</li>
-<li>
-<p>Review all of the <a href="https://issues.apache.org/jira/browse/OPENNLP">JIRA</a> issues associated with the release. All issues should be resolved and closed.</p>
+<p>Review all of the <a href="https://github.com/apache/opennlp/issues?q=is%3Aissue+state%3Aopen">GitHub</a> issues associated with the release. All issues should be resolved and closed.</p>
 </li>
 <li>
 <p>Any issues assigned to the release that are not complete should be assigned to the next release. Any critical or blocker issues should be resolved on the mailing list. Discuss any issues that you are unsure of on the mailing list.</p>
@@ -951,9 +948,6 @@ opennlp.next.version=</pre>
 <p>Log the new version at <a href="https://reporter.apache.org/addrelease.html?opennlp" class="bare">https://reporter.apache.org/addrelease.html?opennlp</a>.</p>
 </li>
 <li>
-<p>Close the present release ticket in <a href="https://issues.apache.org/jira/browse/OPENNLP">JIRA</a>.</p>
-</li>
-<li>
 <p>Announce the release to <a href="mailto:announce@apache.org">announce@apache.org</a>, <a href="mailto:dev@opennlp.apache.org">dev@opennlp.apache.org</a> and <a href="mailto:users@opennlp.apache.org">users@opennlp.apache.org</a>: on the Finish page use <strong>Announce</strong>,
 or run the command below. ATR sends the email in your name. It is important to include a description of what OpenNLP is as well as a link
 to the updated DOAP within the release announcement, this is so others know what OpenNLP is.</p>
@@ -1227,8 +1221,6 @@ Tag Hash: the-hash-of-the-tag-commit
 
 Release notes:
 
-&lt;Add link to the Jira release notes&gt;
-
 The results of the eval tests for the aforementioned tag can be found
 here: https://ci-builds.apache.org/job/OpenNLP/job/eval-tests-releases/&lt;add-link-to-build&gt;
 
@@ -1424,9 +1416,6 @@ opennlp.next.version=</pre>
 <ul>
 <li>
 <p>Log the new version at <a href="https://reporter.apache.org/addrelease.html?opennlp" class="bare">https://reporter.apache.org/addrelease.html?opennlp</a>.</p>
-</li>
-<li>
-<p>Close the present release ticket in <a href="https://issues.apache.org/jira/browse/OPENNLP">JIRA</a>.</p>
 </li>
 <li>
 <p>Send announcement email to <a href="mailto:announce@apache.org">announce@apache.org</a>, <a href="mailto:dev@opennlp.apache.org">dev@opennlp.apache.org</a>, <a href="mailto:users@opennlp.apache.org">users@opennlp.apache.org</a>. This needs to be done from your @apache.org email address or the email will bounce from the announce list. Gmail forwarding can help here and is a snap to set up (<a href="https://gmailblog.blogspot.com/2009/07/send-mail-from-another-address-without.html" class="bare">https://gmailblog.blogspot.com/2009/07/send-mail-from-another-address-without.html</a>). It&#8217;s even easier than the instructions there as it will recognize your email address and default to Apache settings. It is important to include a description of what OpenNLP is as well as a link to the updated DOAP within the release announcement, this is so others know what OpenNLP is.</p>
