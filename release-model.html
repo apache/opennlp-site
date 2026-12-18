@@ -265,6 +265,19 @@ done</pre>
 <p>Add README, NOTICE, LICENSE and CHANGES (if any)</p>
 </li>
 <li>
+<p>The NOTICE names the training data and the ASF decision that allows releasing the models under the Apache License 2.0
+(<a href="https://issues.apache.org/jira/browse/LEGAL-309" target="_blank" rel="noopener">LEGAL-309</a>). For models trained on Universal Dependencies, add:</p>
+<div class="listingblock">
+<div class="content">
+<pre>The models were trained on treebanks of the Universal Dependencies project
+(https://universaldependencies.org/), version &lt;UD_VERSION&gt;. Each treebank is
+distributed under its own license, stated in its README. Training models on
+this data and releasing them under the Apache License 2.0 was approved by the
+ASF in LEGAL-309 (https://issues.apache.org/jira/browse/LEGAL-309).</pre>
+</div>
+</div>
+</li>
+<li>
 <p>Create a folder in <code>dist/dev/models</code> in SVN</p>
 <div class="listingblock">
 <div class="content">
@@ -330,6 +343,9 @@ If other training data is used, the abbreviation <code>ud</code> needs to be adj
 </li>
 <li>
 <p>Check presence and appropriateness of <code>LICENSE</code>, <code>NOTICE</code>, and <code>README</code> files.</p>
+</li>
+<li>
+<p>Check that the <code>NOTICE</code> names the training data and LEGAL-309.</p>
 </li>
 </ul>
 </div>
