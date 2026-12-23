@@ -173,12 +173,6 @@ svn co https://dist.apache.org/repos/dist/release/opennlp/ dist
 svn mv https://dist.apache.org/repos/dist/dev/opennlp/models/ud-models-x.y/ https://dist.apache.org/repos/dist/release/opennlp/models/ud-models-x.y/ -m "Release pre-trained Apache OpenNLP models x.y"
 ----
 
-=== Delete Old Model Release(s)
-
-To reduce the load on the ASF mirrors, projects are required to delete old releases (see https://www.apache.org/legal/release-policy.html#when-to-archive).
-
-Remove the old model release from SVN under https://dist.apache.org/repos/dist/release/opennlp/models/. They are still contained in the archives.
-
 === Update the Website
 
 Update the  https://opennlp.apache.org/models.html[website,window=_blank] once the new version appears in the Apache download mirrors (keep checking https://www.apache.org/dyn/closer.cgi/opennlp/models/[window=_blank] until you see something).
@@ -190,7 +184,7 @@ Update the  https://opennlp.apache.org/models.html[website,window=_blank] once t
 ----
 = <MODEL_TYPE> Models for Apache OpenNLP released
 Apache OpenNLP
-2024-11-01
+2026-12-01
 :jbake-type: post
 :jbake-tags: community
 :jbake-status: published
@@ -207,11 +201,11 @@ https://opennlp.apache.org/models.html
 
 The models are compatible with Apache OpenNLP <OPENNLP_VERSION>.
 
-More information about this release can be found in the README.txt at:
-https://dist.apache.org/repos/dist/dev/opennlp/<MODEL_TYPE>-<MODEL_VERSION>/README.txt
+More information about this release can be found in the README at:
+https://dist.apache.org/repos/dist/dev/opennlp/<MODEL_TYPE>-<MODEL_VERSION>/README
 
-Details about this model effectiveness can be found in the following report:
-https://dist.apache.org/repos/dist/dev/opennlp/<MODEL_TYPE>-<MODEL_VERSION>/opennlp-training-eval-logs-<MODEL_VERSION>-<OPENNLP_VERSION>.zip
+An link:https://dist.apache.org/repos/dist/release/opennlp/models/ud-models-<MODEL_VERSION>/EVAL[evaluation comparison report,role=external,window=_blank]
+and link:https://dist.apache.org/repos/dist/release/opennlp/models/ud-models-<MODEL_VERSION>/opennlp-training-eval-logs-<MODEL_VERSION>-<OPENNLP_VERSION>.zip[details] about each models' effectiveness are available for inspection.
 
 --The Apache OpenNLP Team
 ----
@@ -225,8 +219,7 @@ https://dist.apache.org/repos/dist/dev/opennlp/<MODEL_TYPE>-<MODEL_VERSION>/open
 === Post-Release Steps
 
 - Log the new version at https://reporter.apache.org/addrelease.html?opennlp[window=_blank].
-- Announce the new models on the OpenNLP Twitter.
-- Close the present release ticket in https://issues.apache.org/jira/browse/OPENNLP[JIRA,window=_blank].
+- Announce the new models on the OpenNLP BlueSky.
 - Send announcement email to announce@apache.org, dev@opennlp.apache.org, users@opennlp.apache.org.
 This needs to be done from your @apache.org email address or the email will bounce from the announce list.
 +
