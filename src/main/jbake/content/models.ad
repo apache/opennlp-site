@@ -345,7 +345,7 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 
 === Tokenization
 
-NOTE: All models below are compatible with OpenNLP versions >= 1.0.0. The {opennlp_downloads}/{opennlp_models}/README[README] and
+NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {opennlp_downloads}/{opennlp_models}/README[README] and
 {opennlp_downloads}/{opennlp_models}/opennlp-training-eval-logs-1.4-3.0.1.zip[evaluation logs] refer to every language listed below.
 
 [options="header", cols="10,15,15,10,~,15"]
@@ -634,7 +634,7 @@ NOTE: All models below are compatible with OpenNLP versions >= 1.0.0. The {openn
 
 === Lemmatization
 
-NOTE: All models below are compatible with OpenNLP versions >= 1.0.0. The {opennlp_downloads}/{opennlp_models}/README[README] and
+NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {opennlp_downloads}/{opennlp_models}/README[README] and
 {opennlp_downloads}/{opennlp_models}/opennlp-training-eval-logs-1.4-3.0.1.zip[evaluation logs] refer to every language listed below.
 
 [options="header", cols="10,15,15,10,~,15"]
@@ -923,7 +923,7 @@ NOTE: All models below are compatible with OpenNLP versions >= 1.0.0. The {openn
 
 === Part of Speech Tagging
 
-NOTE: All models below are compatible with OpenNLP versions >= 1.0.0. The {opennlp_downloads}/{opennlp_models}/README[README] and
+NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {opennlp_downloads}/{opennlp_models}/README[README] and
 {opennlp_downloads}/{opennlp_models}/opennlp-training-eval-logs-1.4-3.0.1.zip[evaluation logs] refer to every language listed below.
 
 [options="header", cols="10,15,15,10,~,15"]
