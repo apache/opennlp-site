@@ -102,10 +102,10 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | Czech
 | 3.0.1
 | {ud_version}
-| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdt-sentence-1.4-3.0.1.bin[opennlp-cs-ud-pdt-sentence-1.4-3.0.1.bin]
-| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-sentence-1.4-3.0.1.bin.sha512[sha512]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-sentence-1.4-3.0.1.bin.sha256[sha256]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-sentence-1.4-3.0.1.bin.asc[asc]
+| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdtc-sentence-1.4-3.0.1.bin[opennlp-cs-ud-pdtc-sentence-1.4-3.0.1.bin]
+| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-sentence-1.4-3.0.1.bin.sha512[sha512]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-sentence-1.4-3.0.1.bin.sha256[sha256]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-sentence-1.4-3.0.1.bin.asc[asc]
 
 | da
 | Danish
@@ -471,10 +471,10 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | Czech
 | 3.0.1
 | {ud_version}
-| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdt-tokens-1.4-3.0.1.bin[opennlp-cs-ud-pdt-tokens-1.4-3.0.1.bin]
-| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-tokens-1.4-3.0.1.bin.sha512[sha512]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-tokens-1.4-3.0.1.bin.sha256[sha256]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-tokens-1.4-3.0.1.bin.asc[asc]
+| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdtc-tokens-1.4-3.0.1.bin[opennlp-cs-ud-pdtc-tokens-1.4-3.0.1.bin]
+| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-tokens-1.4-3.0.1.bin.sha512[sha512]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-tokens-1.4-3.0.1.bin.sha256[sha256]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-tokens-1.4-3.0.1.bin.asc[asc]
 
 | da
 | Danish
@@ -805,8 +805,8 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | 3.0.1
 | {ud_version}
 | https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-af-ud-afribooms-lemmas-1.4-3.0.1.bin[opennlp-af-ud-afribooms-lemmas-1.4-3.0.1.bin]
-| {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-lemmas-lemmas-1.4-3.0.1.bin.sha512[sha512]
-{opennlp_downloads}/{opennlp_models}/opennlp-af-ud-lemmas-lemmas-1.4-3.0.1.bin.sha256[sha256]
+| {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-lemmas-1.4-3.0.1.bin.sha512[sha512]
+{opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-lemmas-1.4-3.0.1.bin.sha256[sha256]
 {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-lemmas-1.4-3.0.1.bin.asc[asc]
 
 | ar
@@ -840,10 +840,10 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | Czech
 | 3.0.1
 | {ud_version}
-| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdt-lemmas-1.4-3.0.1.bin[opennlp-cs-ud-pdt-lemmas-1.4-3.0.1.bin]
-| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-lemmas-1.4-3.0.1.bin.sha512[sha512]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-lemmas-1.4-3.0.1.bin.sha256[sha256]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-lemmas-1.4-3.0.1.bin.asc[asc]
+| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdtc-lemmas-1.4-3.0.1.bin[opennlp-cs-ud-pdtc-lemmas-1.4-3.0.1.bin]
+| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-lemmas-1.4-3.0.1.bin.sha512[sha512]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-lemmas-1.4-3.0.1.bin.sha256[sha256]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-lemmas-1.4-3.0.1.bin.asc[asc]
 
 | da
 | Danish
@@ -1209,10 +1209,10 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | Czech
 | 3.0.1
 | {ud_version}
-| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdt-pos-1.4-3.0.1.bin[opennlp-cs-ud-pdt-pos-1.4-3.0.1.bin]
-| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-pos-1.4-3.0.1.bin.sha512[sha512]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-pos-1.4-3.0.1.bin.sha256[sha256]
-{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdt-pos-1.4-3.0.1.bin.asc[asc]
+| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-cs-ud-pdtc-pos-1.4-3.0.1.bin[opennlp-cs-ud-pdtc-pos-1.4-3.0.1.bin]
+| {opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-pos-1.4-3.0.1.bin.sha512[sha512]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-pos-1.4-3.0.1.bin.sha256[sha256]
+{opennlp_downloads}/{opennlp_models}/opennlp-cs-ud-pdtc-pos-1.4-3.0.1.bin.asc[asc]
 
 | da
 | Danish
