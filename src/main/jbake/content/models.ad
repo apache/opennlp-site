@@ -67,7 +67,7 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | 3.0.1
 | {ud_version}
 | https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-af-ud-afribooms-sentence-1.4-3.0.1.bin[opennlp-af-ud-afribooms-sentence-1.4-3.0.1.bin]
-| {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-sentence-1.4-3.0.1.bin.bin.sha512[sha512] {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-sentence-1.4-3.0.1.bin.asc[asc]
+| {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-sentence-1.4-3.0.1.bin.sha512[sha512] {opennlp_downloads}/{opennlp_models}/opennlp-af-ud-afribooms-sentence-1.4-3.0.1.bin.asc[asc]
 
 | ar
 | Arabic
@@ -339,7 +339,7 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | Urdu
 | 3.0.1
 | {ud_version}
-| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-ur-ud-udtb-sentence-1.4-3.0.1.bin[opennlp-ur-ud-udtb-sentence-1.4-3.0.1.bin.bin]
+| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-ur-ud-udtb-sentence-1.4-3.0.1.bin[opennlp-ur-ud-udtb-sentence-1.4-3.0.1.bin]
 | {opennlp_downloads}/{opennlp_models}/opennlp-ur-ud-udtb-sentence-1.4-3.0.1.bin.sha512[sha512] {opennlp_downloads}/{opennlp_models}/opennlp-ur-ud-udtb-sentence-1.4-3.0.1.bin.asc[asc]
 |======
 
@@ -362,7 +362,7 @@ NOTE: All models below are compatible with OpenNLP versions >= 3.0.0. The {openn
 | Arabic
 | 3.0.1
 | {ud_version}
-| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-ar-ud-padt-tokens-1.4-3.0.1.bin[opennlp-ar-ud-padt-tokens-1.4-3.0.1.bin.bin]
+| https://www.apache.org/dyn/closer.cgi/opennlp/models/{opennlp_models}/opennlp-ar-ud-padt-tokens-1.4-3.0.1.bin[opennlp-ar-ud-padt-tokens-1.4-3.0.1.bin]
 | {opennlp_downloads}/{opennlp_models}/opennlp-ar-ud-padt-tokens-1.4-3.0.1.bin.sha512[sha512] {opennlp_downloads}/{opennlp_models}/opennlp-ar-ud-padt-tokens-1.4-3.0.1.bin.asc[asc]
 
 | bg
