@@ -24,8 +24,8 @@
     <atom:link href="https://opennlp.apache.org/feed.xml" rel="self" type="application/rss+xml" />
     <description>The Apache OpenNLP library is a machine learning based toolkit for the processing of natural language text</description>
     <language>en-us</language>
-    <pubDate>Wed, 23 Dec 2026 10:17:15 +0000</pubDate>
-    <lastBuildDate>Wed, 23 Dec 2026 10:17:15 +0000</lastBuildDate>
+    <pubDate>Wed, 23 Dec 2026 15:13:05 +0000</pubDate>
+    <lastBuildDate>Wed, 23 Dec 2026 15:13:05 +0000</lastBuildDate>
 
     <item>
       <title>OpenNLP Pre-trained Models 1.4 released</title>
