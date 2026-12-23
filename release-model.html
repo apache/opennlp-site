@@ -154,7 +154,6 @@
 <li><a href="#after_a_successful_vote">After a Successful Vote</a>
 <ul class="sectlevel2">
 <li><a href="#commit_distribution_to_svn">Commit Distribution to SVN</a></li>
-<li><a href="#delete_old_model_releases">Delete Old Model Release(s)</a></li>
 <li><a href="#update_the_website">Update the Website</a></li>
 <li><a href="#post_release_steps">Post-Release Steps</a></li>
 </ul>
@@ -414,15 +413,6 @@ svn mv https://dist.apache.org/repos/dist/dev/opennlp/models/ud-models-x.y/ http
 </div>
 </div>
 <div class="sect2">
-<h3 id="delete_old_model_releases">Delete Old Model Release(s)</h3>
-<div class="paragraph">
-<p>To reduce the load on the ASF mirrors, projects are required to delete old releases (see <a href="https://www.apache.org/legal/release-policy.html#when-to-archive" class="bare">https://www.apache.org/legal/release-policy.html#when-to-archive</a>).</p>
-</div>
-<div class="paragraph">
-<p>Remove the old model release from SVN under <a href="https://dist.apache.org/repos/dist/release/opennlp/models/" class="bare">https://dist.apache.org/repos/dist/release/opennlp/models/</a>. They are still contained in the archives.</p>
-</div>
-</div>
-<div class="sect2">
 <h3 id="update_the_website">Update the Website</h3>
 <div class="paragraph">
 <p>Update the  <a href="https://opennlp.apache.org/models.html" target="_blank" rel="noopener">website</a> once the new version appears in the Apache download mirrors (keep checking <a href="https://www.apache.org/dyn/closer.cgi/opennlp/models/" class="bare" target="_blank" rel="noopener">https://www.apache.org/dyn/closer.cgi/opennlp/models/</a> until you see something).</p>
@@ -437,7 +427,7 @@ svn mv https://dist.apache.org/repos/dist/dev/opennlp/models/ud-models-x.y/ http
 <div class="content">
 <pre>= &lt;MODEL_TYPE&gt; Models for Apache OpenNLP released
 Apache OpenNLP
-2024-11-01
+2026-12-01
 :jbake-type: post
 :jbake-tags: community
 :jbake-status: published
@@ -454,11 +444,11 @@ https://opennlp.apache.org/models.html
 
 The models are compatible with Apache OpenNLP &lt;OPENNLP_VERSION&gt;.
 
-More information about this release can be found in the README.txt at:
-https://dist.apache.org/repos/dist/dev/opennlp/&lt;MODEL_TYPE&gt;-&lt;MODEL_VERSION&gt;/README.txt
+More information about this release can be found in the README at:
+https://dist.apache.org/repos/dist/dev/opennlp/&lt;MODEL_TYPE&gt;-&lt;MODEL_VERSION&gt;/README
 
-Details about this model effectiveness can be found in the following report:
-https://dist.apache.org/repos/dist/dev/opennlp/&lt;MODEL_TYPE&gt;-&lt;MODEL_VERSION&gt;/opennlp-training-eval-logs-&lt;MODEL_VERSION&gt;-&lt;OPENNLP_VERSION&gt;.zip
+An link:https://dist.apache.org/repos/dist/release/opennlp/models/ud-models-&lt;MODEL_VERSION&gt;/EVAL[evaluation comparison report,role=external,window=_blank]
+and link:https://dist.apache.org/repos/dist/release/opennlp/models/ud-models-&lt;MODEL_VERSION&gt;/opennlp-training-eval-logs-&lt;MODEL_VERSION&gt;-&lt;OPENNLP_VERSION&gt;.zip[details] about each models' effectiveness are available for inspection.
 
 --The Apache OpenNLP Team</pre>
 </div>
@@ -492,10 +482,7 @@ https://dist.apache.org/repos/dist/dev/opennlp/&lt;MODEL_TYPE&gt;-&lt;MODEL_VERS
 <p>Log the new version at <a href="https://reporter.apache.org/addrelease.html?opennlp" class="bare" target="_blank" rel="noopener">https://reporter.apache.org/addrelease.html?opennlp</a>.</p>
 </li>
 <li>
-<p>Announce the new models on the OpenNLP Twitter.</p>
-</li>
-<li>
-<p>Close the present release ticket in <a href="https://issues.apache.org/jira/browse/OPENNLP" target="_blank" rel="noopener">JIRA</a>.</p>
+<p>Announce the new models on the OpenNLP BlueSky.</p>
 </li>
 <li>
 <p>Send announcement email to <a href="mailto:announce@apache.org">announce@apache.org</a>, <a href="mailto:dev@opennlp.apache.org">dev@opennlp.apache.org</a>, <a href="mailto:users@opennlp.apache.org">users@opennlp.apache.org</a>.
